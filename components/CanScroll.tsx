@@ -48,18 +48,31 @@ function computeCoverFit(
   return { scale, drawW, drawH, offsetX, offsetY };
 }
 
-/**
- * Computes opacity [0..1] for each of the four story beats around 0.08, 0.34, 0.6, 0.86.
- */
-function getBeatOpacity(progress: number, center: number): number {
-  const halfWidth = 0.14;
-  const dist = Math.abs(progress - center);
-  if (dist >= halfWidth) return 0;
-  const normalized = 1 - dist / halfWidth;
-  return Math.min(1, Math.max(0, normalized * 1.55));
-}
+const BEAT_RANGES: ReadonlyArray<{
+  inStart: number;
+  fullStart: number;
+  fullEnd: number;
+  outEnd: number;
+}> = [
+  { inStart: -0.05, fullStart: 0.0, fullEnd: 0.1, outEnd: 0.18 },
+  { inStart: 0.16, fullStart: 0.22, fullEnd: 0.32, outEnd: 0.4 },
+  { inStart: 0.38, fullStart: 0.45, fullEnd: 0.62, outEnd: 0.7 },
+  { inStart: 0.68, fullStart: 0.78, fullEnd: 1.0, outEnd: 1.05 },
+];
 
-const BEAT_CENTERS = [0.08, 0.34, 0.6, 0.86] as const;
+/**
+ * Computes opacity [0..1] with solid plateaus at start (0.0), mid (0.5), and end (1.0).
+ */
+function getBeatOpacity(progress: number, idx: number): number {
+  const r = BEAT_RANGES[idx];
+  if (!r) return 0;
+  if (progress <= r.inStart || progress >= r.outEnd) return 0;
+  if (progress >= r.fullStart && progress <= r.fullEnd) return 1;
+  if (progress < r.fullStart) {
+    return (progress - r.inStart) / (r.fullStart - r.inStart);
+  }
+  return (r.outEnd - progress) / (r.outEnd - r.fullEnd);
+}
 
 function safeDeferredClose(bmp: ImageBitmap) {
   window.setTimeout(() => {
@@ -389,8 +402,13 @@ export function CanScroll({ product }: CanScrollProps) {
       if (!reducedMotion) {
         const alpha = 1 - Math.pow(1 - 0.12, dt / (1000 / 60));
         const targetFrame = targetProgressRef.current * maxIdx;
-        currentFrameRef.current +=
-          (targetFrame - currentFrameRef.current) * alpha;
+        if (!isAutoScrollingRef.current && Math.abs(targetFrame - currentFrameRef.current) < 0.25) {
+          // Snap cleanly to an exact integer frame when at rest so there is zero crossfade blur
+          currentFrameRef.current = Math.round(targetFrame);
+        } else {
+          currentFrameRef.current +=
+            (targetFrame - currentFrameRef.current) * alpha;
+        }
 
         smoothedProgressRef.current =
           maxIdx > 0
@@ -492,10 +510,10 @@ export function CanScroll({ product }: CanScrollProps) {
         canTransformRef.current.style.transform = `translate3d(0, ${canTranslateY}px, 0) scale(${canScale}) rotate(${canRotateDeg}deg)`;
       }
 
-      BEAT_CENTERS.forEach((center, idx) => {
+      BEAT_RANGES.forEach((_, idx) => {
         const el = textRefs.current[idx];
         if (!el) return;
-        const opacity = getBeatOpacity(progress, center);
+        const opacity = getBeatOpacity(progress, idx);
         const translateY = (1 - opacity) * 14;
         el.style.opacity = `${opacity}`;
         el.style.transform = `translate3d(0, ${translateY}px, 0)`;
@@ -655,8 +673,8 @@ export function CanScroll({ product }: CanScrollProps) {
                   ref={(el) => {
                     textRefs.current[idx] = el;
                   }}
-                  style={{ opacity: 0 }}
-                  className="will-change-transform w-full max-w-[25vw] min-w-[220px] max-md:max-w-md rounded-2xl bg-black/70 px-5 py-4 backdrop-blur-md border border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.55)]"
+                  style={{ opacity: idx === 0 ? 1 : 0 }}
+                  className="will-change-transform w-full max-w-[25vw] min-w-[220px] max-md:max-w-md rounded-2xl bg-black/75 px-5 py-4 backdrop-blur-md border border-white/20 shadow-[0_14px_40px_rgba(0,0,0,0.55)]"
                 >
                   <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-white/75 mb-1.5">
                     {product.subtitle}
