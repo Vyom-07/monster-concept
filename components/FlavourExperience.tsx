@@ -218,7 +218,7 @@ export function FlavourExperience() {
 
       {/* Main Content */}
       <main>
-        {/* 350vh Hero Scroll Stage */}
+        {/* 200vh Single-Scroll Hero Stage */}
         <CanScroll key={activeProduct.id} product={activeProduct} />
 
         {/* Seamless Flavour-Themed Lower Sections */}

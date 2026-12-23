@@ -120,6 +120,11 @@ export function CanScroll({ product }: CanScrollProps) {
   const bitmapCacheRef = useRef<Map<number, ImageBitmap>>(new Map());
   const decodingSetRef = useRef<Set<number>>(new Set());
 
+  // Refs for single-scroll hero playback
+  const isAutoScrollingRef = useRef(false);
+  const autoScrollRafRef = useRef(0);
+  const touchStartYRef = useRef<number | null>(null);
+
   const { scrollYProgress } = useScroll({
     target: wrapperRef,
     offset: ["start start", "end end"],
@@ -154,6 +159,105 @@ export function CanScroll({ product }: CanScrollProps) {
     };
     window.addEventListener("mousemove", onMove, { passive: true });
     return () => window.removeEventListener("mousemove", onMove);
+  }, [reducedMotion]);
+
+  // Single-scroll hero playback: one scroll runs the whole animation, next scroll scrolls the site
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const getHeroBounds = () => {
+      const el = wrapperRef.current;
+      if (!el) return { startY: 0, endY: 0 };
+      const rect = el.getBoundingClientRect();
+      const startY = window.scrollY + rect.top;
+      const endY = Math.max(startY, startY + el.offsetHeight - window.innerHeight);
+      return { startY, endY };
+    };
+
+    const animateScrollTo = (targetY: number, duration = 950) => {
+      window.cancelAnimationFrame(autoScrollRafRef.current);
+      isAutoScrollingRef.current = true;
+      const fromY = window.scrollY;
+      const delta = targetY - fromY;
+      if (Math.abs(delta) < 2) {
+        isAutoScrollingRef.current = false;
+        return;
+      }
+      const startTime = performance.now();
+      const easeInOutCubic = (t: number) =>
+        t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+      const step = (now: number) => {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        window.scrollTo({
+          top: fromY + delta * easeInOutCubic(t),
+          behavior: "instant" as ScrollBehavior,
+        });
+        if (t < 1) {
+          autoScrollRafRef.current = window.requestAnimationFrame(step);
+        } else {
+          // Small cooldown so trackpad inertia doesn't immediately skip past the hero
+          window.setTimeout(() => {
+            isAutoScrollingRef.current = false;
+          }, 180);
+        }
+      };
+      autoScrollRafRef.current = window.requestAnimationFrame(step);
+    };
+
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 4) return;
+      const { startY, endY } = getHeroBounds();
+      const y = window.scrollY;
+
+      if (isAutoScrollingRef.current) {
+        if (y <= endY + 20) e.preventDefault();
+        return;
+      }
+
+      if (e.deltaY > 0 && y >= startY - 4 && y < endY - 8) {
+        e.preventDefault();
+        animateScrollTo(endY);
+      } else if (e.deltaY < 0 && y > startY + 8 && y <= endY + 24) {
+        e.preventDefault();
+        animateScrollTo(startY);
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartYRef.current = e.touches[0]?.clientY ?? null;
+    };
+
+    const onTouchEnd = (e: TouchEvent) => {
+      if (touchStartYRef.current === null) return;
+      const endTouchY = e.changedTouches[0]?.clientY ?? touchStartYRef.current;
+      const swipeDelta = touchStartYRef.current - endTouchY;
+      touchStartYRef.current = null;
+      if (Math.abs(swipeDelta) < 28) return;
+
+      const { startY, endY } = getHeroBounds();
+      const y = window.scrollY;
+      if (isAutoScrollingRef.current) return;
+
+      if (swipeDelta > 0 && y >= startY - 4 && y < endY - 8) {
+        animateScrollTo(endY);
+      } else if (swipeDelta < 0 && y > startY + 8 && y <= endY + 24) {
+        animateScrollTo(startY);
+      }
+    };
+
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchend", onTouchEnd, { passive: true });
+
+    return () => {
+      window.cancelAnimationFrame(autoScrollRafRef.current);
+      isAutoScrollingRef.current = false;
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchend", onTouchEnd);
+    };
   }, [reducedMotion]);
 
   // Progressive 6-at-a-time Blob loader for active flavour, then background preload others
@@ -440,7 +544,7 @@ export function CanScroll({ product }: CanScrollProps) {
     <section
       ref={wrapperRef}
       aria-label={`${product.name} scroll experience`}
-      className="relative h-[350vh] w-full bg-[#06080c]"
+      className="relative h-[200vh] w-full bg-[#06080c]"
     >
       {/* Thin top progress line matching real load percentage */}
       <div
