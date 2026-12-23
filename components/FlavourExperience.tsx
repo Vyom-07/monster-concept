@@ -218,180 +218,190 @@ export function FlavourExperience() {
 
       {/* Main Content */}
       <main>
-        {/* 500vh Hero Scroll Stage */}
+        {/* 350vh Hero Scroll Stage */}
         <CanScroll key={activeProduct.id} product={activeProduct} />
 
-        {/* After the Hero: Flavour Profile Cards */}
-        <section
-          aria-labelledby="profile-heading"
-          className="relative z-10 border-t border-white/10 bg-[#080b11] px-4 py-20 sm:px-8"
+        {/* Seamless Flavour-Themed Lower Sections */}
+        <div
+          className="relative z-10 overflow-hidden transition-colors duration-500"
+          style={{
+            background: `linear-gradient(180deg, ${activeProduct.gradientTo} 0%, ${activeProduct.gradientFrom} 46%, ${activeProduct.gradientTo} 100%)`,
+          }}
         >
-          <div className="mx-auto max-w-5xl">
-            <div className="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p
-                  className="text-xs font-semibold uppercase tracking-[0.25em]"
-                  style={{ color: activeProduct.accent }}
-                >
-                  {activeProduct.subtitle}
+          {/* Soft ambient flavour accent glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-32 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full opacity-25 blur-[120px]"
+            style={{ backgroundColor: activeProduct.accent }}
+          />
+
+          {/* After the Hero: Flavour Profile Cards */}
+          <section
+            aria-labelledby="profile-heading"
+            className="relative z-10 px-4 py-20 sm:px-8"
+          >
+            <div className="mx-auto max-w-5xl">
+              <div className="mb-12 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                  <p
+                    className="inline-block rounded-full bg-black/35 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] backdrop-blur-sm"
+                    style={{ color: activeProduct.accent }}
+                  >
+                    {activeProduct.subtitle}
+                  </p>
+                  <h2
+                    id="profile-heading"
+                    className="font-display mt-2 text-4xl sm:text-5xl uppercase text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
+                  >
+                    {activeProduct.name} — Profile
+                  </h2>
+                </div>
+                <p className="max-w-md text-sm text-white/90 drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+                  Taste notes and atmosphere for this concept edition.
+                </p>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-2">
+                {/* Taste Notes Card */}
+                <div className="rounded-3xl border border-white/20 bg-black/35 p-7 backdrop-blur-md shadow-[0_16px_40px_rgba(0,0,0,0.28)]">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-white/75">
+                    Taste Notes
+                  </h3>
+                  <ul className="mt-5 space-y-4">
+                    {activeProduct.tasteNotes.map((note, idx) => (
+                      <li
+                        key={note}
+                        className="flex items-center gap-3.5 text-base sm:text-lg font-medium text-white"
+                      >
+                        <span
+                          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-black"
+                          style={{ backgroundColor: activeProduct.accent }}
+                        >
+                          0{idx + 1}
+                        </span>
+                        <span>{note}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {/* Mood Card */}
+                <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-black/35 p-7 backdrop-blur-md shadow-[0_16px_40px_rgba(0,0,0,0.28)]">
+                  <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-white/75">
+                    Mood &amp; Atmosphere
+                  </h3>
+                  <p className="font-display mt-4 text-3xl uppercase text-white">
+                    {activeProduct.moodTitle}
+                  </p>
+                  <p className="mt-3 text-base leading-relaxed text-white/90">
+                    {activeProduct.mood}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          {/* Three-Can Lineup */}
+          <section
+            aria-labelledby="lineup-heading"
+            className="relative z-10 border-t border-white/15 px-4 py-20 sm:px-8"
+          >
+            <div className="mx-auto max-w-5xl">
+              <div className="mb-12 text-center">
+                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/80">
+                  The Concept Trio
                 </p>
                 <h2
-                  id="profile-heading"
-                  className="font-display mt-1 text-4xl sm:text-5xl uppercase text-white"
+                  id="lineup-heading"
+                  className="font-display mt-2 text-4xl sm:text-5xl uppercase text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.45)]"
                 >
-                  {activeProduct.name} — Profile
+                  Three-Can Lineup
                 </h2>
+                <p className="mt-2 text-sm text-white/85">
+                  Select any flavour to launch its scroll experience.
+                </p>
               </div>
-              <p className="max-w-md text-sm text-white/70">
-                Taste notes and atmosphere for this concept edition.
-              </p>
-            </div>
 
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* Taste Notes Card */}
-              <div className="rounded-3xl border border-white/10 bg-white/[0.03] p-7">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-white/55">
-                  Taste Notes
-                </h3>
-                <ul className="mt-5 space-y-4">
-                  {activeProduct.tasteNotes.map((note, idx) => (
-                    <li
-                      key={note}
-                      className="flex items-center gap-3.5 text-base sm:text-lg font-medium text-white"
+              <div className="grid gap-6 sm:grid-cols-3">
+                {PRODUCTS.map((item) => {
+                  const isSelected = item.id === activeId;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => switchFlavour(item.id)}
+                      aria-pressed={isSelected}
+                      className={`group relative flex flex-col items-center rounded-3xl border p-6 text-center backdrop-blur-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
+                        isSelected
+                          ? "border-white/50 bg-black/45 shadow-[0_16px_40px_rgba(0,0,0,0.35)]"
+                          : "border-white/20 bg-black/30 hover:border-white/40 hover:bg-black/40"
+                      }`}
                     >
-                      <span
-                        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold text-black"
-                        style={{ backgroundColor: activeProduct.accent }}
-                      >
-                        0{idx + 1}
-                      </span>
-                      <span>{note}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              {/* Mood Card */}
-              <div
-                className="relative overflow-hidden rounded-3xl border border-white/10 p-7"
-                style={{
-                  background: `linear-gradient(135deg, ${activeProduct.gradientFrom}28, ${activeProduct.gradientTo}45)`,
-                }}
-              >
-                <h3 className="text-xs font-semibold uppercase tracking-[0.22em] text-white/65">
-                  Mood &amp; Atmosphere
-                </h3>
-                <p className="font-display mt-4 text-3xl uppercase text-white">
-                  {activeProduct.moodTitle}
-                </p>
-                <p className="mt-3 text-base leading-relaxed text-white/85">
-                  {activeProduct.mood}
-                </p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Three-Can Lineup */}
-        <section
-          aria-labelledby="lineup-heading"
-          className="relative z-10 border-t border-white/10 bg-[#06080c] px-4 py-20 sm:px-8"
-        >
-          <div className="mx-auto max-w-5xl">
-            <div className="mb-12 text-center">
-              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-white/55">
-                The Concept Trio
-              </p>
-              <h2
-                id="lineup-heading"
-                className="font-display mt-2 text-4xl sm:text-5xl uppercase text-white"
-              >
-                Three-Can Lineup
-              </h2>
-              <p className="mt-2 text-sm text-white/65">
-                Select any flavour to launch its scroll experience.
-              </p>
-            </div>
-
-            <div className="grid gap-6 sm:grid-cols-3">
-              {PRODUCTS.map((item) => {
-                const isSelected = item.id === activeId;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => switchFlavour(item.id)}
-                    aria-pressed={isSelected}
-                    className={`group relative flex flex-col items-center rounded-3xl border p-6 text-center transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${
-                      isSelected
-                        ? "border-white/40 bg-white/[0.08]"
-                        : "border-white/10 bg-white/[0.02] hover:border-white/25 hover:bg-white/[0.05]"
-                    }`}
-                  >
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute top-10 h-32 w-32 rounded-full blur-3xl opacity-30 transition-opacity group-hover:opacity-55"
-                      style={{ backgroundColor: item.accent }}
-                    />
-                    <div className="relative h-48 w-28 transition-transform duration-300 group-hover:-translate-y-1.5">
-                      <CanImage
-                        product={item}
-                        loading="lazy"
-                        className="h-full w-full"
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-10 h-32 w-32 rounded-full blur-3xl opacity-35 transition-opacity group-hover:opacity-60"
+                        style={{ backgroundColor: item.accent }}
                       />
-                    </div>
-                    <p
-                      className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em]"
-                      style={{ color: item.accent }}
-                    >
-                      {item.subtitle}
-                    </p>
-                    <h3 className="font-display mt-1 text-2xl uppercase text-white">
-                      {item.name}
-                    </h3>
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/80">
-                      {isSelected ? "Currently Viewing" : "Explore Flavour"}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Enjoy Responsibly + Next Flavour CTA */}
-            <div className="mt-14 flex flex-col items-center gap-8 text-center">
-              <div className="max-w-xl rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-4 text-xs sm:text-sm leading-relaxed text-white/75">
-                <strong className="font-semibold text-white">
-                  Enjoy responsibly:
-                </strong>{" "}
-                Contains caffeine. Not recommended for children, pregnant or
-                breastfeeding people, or people sensitive to caffeine.
+                      <div className="relative h-48 w-28 transition-transform duration-300 group-hover:-translate-y-1.5">
+                        <CanImage
+                          product={item}
+                          loading="lazy"
+                          className="h-full w-full"
+                        />
+                      </div>
+                      <p
+                        className="mt-4 text-[11px] font-semibold uppercase tracking-[0.2em]"
+                        style={{ color: item.accent }}
+                      >
+                        {item.subtitle}
+                      </p>
+                      <h3 className="font-display mt-1 text-2xl uppercase text-white">
+                        {item.name}
+                      </h3>
+                      <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-black/25 px-3 py-1 text-xs font-medium text-white/90">
+                        {isSelected ? "Currently Viewing" : "Explore Flavour"}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
-              <button
-                type="button"
-                onClick={() => switchFlavour(nextProduct.id)}
-                className="inline-flex items-center gap-3 rounded-full px-8 py-4 font-display text-xl uppercase tracking-wider text-black transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                style={{ backgroundColor: nextProduct.accent }}
-              >
-                <span>Next flavour: {nextProduct.shortName}</span>
-                <svg
-                  width="20"
-                  height="20"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
+              {/* Enjoy Responsibly + Next Flavour CTA */}
+              <div className="mt-14 flex flex-col items-center gap-8 text-center">
+                <div className="max-w-xl rounded-2xl border border-white/20 bg-black/35 px-6 py-4 text-xs sm:text-sm leading-relaxed text-white/90 backdrop-blur-md">
+                  <strong className="font-semibold text-white">
+                    Enjoy responsibly:
+                  </strong>{" "}
+                  Contains caffeine. Not recommended for children, pregnant or
+                  breastfeeding people, or people sensitive to caffeine.
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => switchFlavour(nextProduct.id)}
+                  className="inline-flex items-center gap-3 rounded-full px-8 py-4 font-display text-xl uppercase tracking-wider text-black shadow-[0_14px_32px_rgba(0,0,0,0.35)] transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  style={{ backgroundColor: nextProduct.accent }}
                 >
-                  <line x1="5" y1="12" x2="19" y2="12" />
-                  <polyline points="12 5 19 12 12 19" />
-                </svg>
-              </button>
+                  <span>Next flavour: {nextProduct.shortName}</span>
+                  <svg
+                    width="20"
+                    height="20"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <line x1="5" y1="12" x2="19" y2="12" />
+                    <polyline points="12 5 19 12 12 19" />
+                  </svg>
+                </button>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        </div>
       </main>
 
       {/* Dark Footer */}
