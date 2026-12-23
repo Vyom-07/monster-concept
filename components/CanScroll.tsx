@@ -174,7 +174,7 @@ export function CanScroll({ product }: CanScrollProps) {
       return { startY, endY };
     };
 
-    const animateScrollTo = (targetY: number, duration = 950) => {
+    const animateScrollTo = (targetY: number, duration = 2400) => {
       window.cancelAnimationFrame(autoScrollRafRef.current);
       isAutoScrollingRef.current = true;
       const fromY = window.scrollY;
