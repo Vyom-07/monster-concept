@@ -174,7 +174,7 @@ export function CanScroll({ product }: CanScrollProps) {
       return { startY, endY };
     };
 
-    const animateScrollTo = (targetY: number, duration = 2400) => {
+    const animateScrollTo = (targetY: number, duration = 2200) => {
       window.cancelAnimationFrame(autoScrollRafRef.current);
       isAutoScrollingRef.current = true;
       const fromY = window.scrollY;
@@ -197,10 +197,10 @@ export function CanScroll({ product }: CanScrollProps) {
         if (t < 1) {
           autoScrollRafRef.current = window.requestAnimationFrame(step);
         } else {
-          // Small cooldown so trackpad inertia doesn't immediately skip past the hero
+          // Small cooldown so trackpad inertia doesn't immediately trigger the next stop
           window.setTimeout(() => {
             isAutoScrollingRef.current = false;
-          }, 180);
+          }, 220);
         }
       };
       autoScrollRafRef.current = window.requestAnimationFrame(step);
@@ -209,6 +209,7 @@ export function CanScroll({ product }: CanScrollProps) {
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) < 4) return;
       const { startY, endY } = getHeroBounds();
+      const midY = (startY + endY) / 2;
       const y = window.scrollY;
 
       if (isAutoScrollingRef.current) {
@@ -218,10 +219,10 @@ export function CanScroll({ product }: CanScrollProps) {
 
       if (e.deltaY > 0 && y >= startY - 4 && y < endY - 8) {
         e.preventDefault();
-        animateScrollTo(endY);
+        animateScrollTo(y < midY - 12 ? midY : endY);
       } else if (e.deltaY < 0 && y > startY + 8 && y <= endY + 24) {
         e.preventDefault();
-        animateScrollTo(startY);
+        animateScrollTo(y > midY + 12 ? midY : startY);
       }
     };
 
@@ -237,13 +238,14 @@ export function CanScroll({ product }: CanScrollProps) {
       if (Math.abs(swipeDelta) < 28) return;
 
       const { startY, endY } = getHeroBounds();
+      const midY = (startY + endY) / 2;
       const y = window.scrollY;
       if (isAutoScrollingRef.current) return;
 
       if (swipeDelta > 0 && y >= startY - 4 && y < endY - 8) {
-        animateScrollTo(endY);
+        animateScrollTo(y < midY - 12 ? midY : endY);
       } else if (swipeDelta < 0 && y > startY + 8 && y <= endY + 24) {
-        animateScrollTo(startY);
+        animateScrollTo(y > midY + 12 ? midY : startY);
       }
     };
 
